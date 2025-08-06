@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HoshinoAI Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <h1>HoshinoAI 💬</h1>
+  <div class="chat-box" id="chatBox"></div>
+  <input type="text" id="questionInput" placeholder="Tulis pertanyaan...">
+  <button onclick="askQuestion()">Kirim</button>
+
+  <script>
+    async function askQuestion() {
+      const input = document.getElementById("questionInput");
+      const question = input.value;
+      const chatBox = document.getElementById("chatBox");
+
+      if (!question.trim()) return;
+
+      chatBox.innerHTML += `<p><strong>Kamu:</strong> ${question}</p>`;
+      input.value = "";
+
+      const res = await fetch("/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question })
+      });
+
+      const data = await res.json();
+      chatBox.innerHTML += `<p><strong>AI:</strong> ${data.answer || data.error}</p>`;
+    }
+  </script>
+</body>
+</html>
